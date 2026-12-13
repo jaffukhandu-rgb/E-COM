@@ -1,26 +1,24 @@
 # Spraylite — E-commerce homepage
 
-Frontend assessment prototype for a responsive cooking spray storefront. No real checkout, accounts, backend, or payment processing.
+Independent frontend assessment for a responsive cooking spray storefront. No real checkout, accounts, backend or payments.
 
-## Development
-
+## Setup
 Requires Node.js 22 LTS and npm.
-
-```sh
-npm install
-npm run dev
-```
-
-Open http://localhost:3000. Run `npm run typecheck`, `npm run lint`, and `npm run build` before deployment.
+1. Extract the supplied Brand Assets and Hero Frames archives into this repository root, preserving public/images/.
+2. Run npm install, then npm run dev. Open http://localhost:3000.
+3. Run npm run lint, npm run typecheck and npm run build before deployment.
 
 ## Architecture
+Next.js App Router, React, TypeScript, Tailwind CSS, GSAP ScrollTrigger + Canvas.
+- src/app: route composition and global styling.
+- src/features: feature-level UI and animation.
+- src/domain: framework-independent product types.
+- src/infrastructure: static catalog and later storage.
+- src/shared: shared layout and UI.
+- Application-level Context/reducer for shopping is planned for the next phase.
 
-Next.js App Router, React, TypeScript, Tailwind CSS and GSAP ScrollTrigger. Feature-oriented presentation; domain types and rules; application-level shopping state; infrastructure for static catalog and local storage. The cinematic canvas is separate from shopping state.
-
-## Assets
-
-Extract the supplied Spraylite Brand Assets and Hero Frames archives into the repository root, preserving `public/images/`. The desktop sequence has 124 frames; mobile has 62. The first phase intentionally does not publish the original brand assets or generated footage; commercial reuse rights are unverified.
+## Hero
+Desktop: 124 frames at 1260x720. Mobile: 62 frames at 672x576. Separate responsive frame sets, first-frame-first loading, four concurrent requests, closest available frame while loading, cleanup on breakpoint change and unmount, reduced-motion still, no sticky scroll if first frame fails.
 
 ## Status
-
-Initial foundation in progress. Product storytelling, cart/wishlist UI and deployment are subsequent phases. Prices will be illustrative, not live prices. This is an independent assessment demo, not the official store.
+Phase 1 foundation and cinematic hero implementation. Catalog layout is a skeleton, not finished shopping UI. Logo and product assets are not yet integrated; original imagery and frames must be imported separately. Fonts are system fallbacks until brand typography is integrated. No production build or browser test has been performed yet. No prices or product claims have been invented. Commercial reuse rights for supplied brand photos and generated footage have not been verified.
