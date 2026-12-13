@@ -6,7 +6,7 @@ import type { Product } from "@/domain/product";
 function ProductCard({ product, index }: { product: Product; index: number }) {
   const palette = { "--tint": product.tint, "--accent": product.accent } as CSSProperties;
   return (
-    <article className="collection-card" style={palette}>
+    <article id={`product-${product.id}`} className="collection-card" style={palette}>
       <div className="collection-image">
         <span className="collection-number" aria-hidden="true">
           {String(index + 1).padStart(2, "0")}

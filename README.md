@@ -1,26 +1,78 @@
 # Spraylite — E-commerce homepage
 
-Independent frontend assessment prototype for a responsive cooking spray storefront. No real checkout, accounts, backend or payments.
+Independent frontend developer hiring assessment: a responsive, cinematic cooking-spray storefront built with Next.js. This is a demonstration, not the official Spraylite website or a live shop.
 
-## Setup
-Requires Node.js 22 LTS and npm.
+## Getting started
+
+Requires Node.js 22 or newer and npm. Install the committed dependency versions:
+
 ```sh
-npm install
+npm ci
 npm run dev
 ```
-Open http://localhost:3000. Brand assets and hero frames are already in public/images/. Run npm run lint, npm run typecheck and npm run build before deployment.
 
-## Architecture
-Next.js App Router, React, TypeScript, Tailwind CSS, GSAP ScrollTrigger + Canvas, locally bundled Manrope and DM Sans via Fontsource.
-- src/app: route composition and global styling.
-- src/features: cinematic hero, product storytelling and product grid.
-- src/domain: framework-independent product types.
-- src/infrastructure: static catalog (shopping storage to follow).
-- src/shared: shared layout.
-- Application-level Context/reducer for shopping is planned for the next phase.
+Open http://localhost:3000. All required visual assets are included in `public/images/`.
 
-## Animation
-Desktop: 124 frames at 1260x720; mobile: 62 frames at 672x576. The canvas loader prioritizes nearby frames with four concurrent requests and bounded image cache. Reduced-motion users see the first frame. The separate GSAP product story crossfades four original product images with changing colours, illustrated decorative motifs, and copy. Short viewports and reduced-motion users receive a normal vertical sequence. All shopping and navigation links remain ordinary anchors.
+## Features
 
-## Status
-Phase 3: original logo and product photography, premium layout, scroll-driven product storytelling. Cart, wishlist, final content and deployment are pending. Prices and product claims are not verified. Original brand photos and generated footage reuse rights remain unverified. Browser and production build verification pending.
+- Scroll-controlled cinematic Canvas hero with forward and reverse playback.
+- Four scroll-driven product stories with static fallbacks and reduced-motion support.
+- Responsive product collection, cart and wishlist.
+- Add, remove, adjust quantities, move favourites to cart and calculate a demo subtotal.
+- Browser-local persistence with defensive validation and in-memory fallback.
+- Accessible native shopping dialogs, keyboard controls and status feedback.
+- Brand highlights, product lineup, native FAQ disclosures and footer navigation.
+
+## Technical architecture
+
+Next.js App Router, React, TypeScript, Tailwind CSS, GSAP ScrollTrigger, Canvas and locally bundled Manrope and DM Sans.
+
+```text
+src/
+  app/              Route composition, layout, global styles
+  domain/           Framework-independent product and shopping types, reducer, selectors
+  features/
+    hero/           Cinematic playback, frame configuration, frame loader
+    storytelling/   Product copy and reversible GSAP transitions
+    products/       Server-rendered collection and product cards
+    shopping/       Context provider, interactive controls, native dialogs
+    brand/          Static brand content and FAQ
+  infrastructure/
+    catalog/        Centralized product data and demo prices
+    storage/        Validated LocalStorage adapter
+  shared/layout/    Header and footer
+```
+
+Server-rendered page content is composed with small client-side animation and shopping components. The shopping reducer stays independent of React and storage. The catalogue is the source of product details and prices; persisted storage does not supply prices.
+
+## Animation and performance
+
+The hero has 124 desktop WebP frames (1260 × 720) and 62 mobile frames (672 × 576). The frame loader uses directional prefetching, an urgent request slot, a maximum of four simultaneous requests, and bounded caches (18 desktop, 14 mobile). It prioritizes scroll position over displaying every intermediate frame on slow networks. An adjacent static poster remains available when animation cannot start. The product story uses reversible GSAP transitions and falls back to readable stacked content for reduced motion and short viewports. No additional dependencies are required for the static brand sections.
+
+## Verification
+
+```sh
+npm run typecheck
+npm run lint
+npm run build
+npm run start
+```
+
+Manual acceptance checks:
+
+- Desktop, tablet and mobile widths: 320, 375, 393, 768, 1024, 1440 and 1920 pixels.
+- Hero and product animation forward/reverse; reduced motion and short landscape.
+- Direct section links and footer navigation.
+- Add products, modify quantities, remove, save favourites, move favourites to cart.
+- Reload persistence, invalid storage recovery, empty states and keyboard dialog dismissal.
+- FAQ keyboard interaction, product image visibility and no document-level horizontal overflow.
+
+Phases 1–3 were reported passing local Chromium checks, typecheck and production builds. Phase 4 adds static content and requires a fresh local production build and responsive review. Physical Android/iOS, Safari/Firefox and Lighthouse verification remain pending.
+
+## Deployment
+
+Import this GitHub repository into Vercel, choose the Next.js framework preset, use the repository root and the committed lockfile. No environment variables, database or external service are required. Verify the production URL after deployment.
+
+## Scope and assets
+
+All four prices are explicitly labelled demo values. Cart and wishlist are local to a browser; there is no checkout, payment processing, authentication or backend. Product nutrition, health claims and official retail prices are not verified. Original product photography, logo and generated cinematic footage are used for this assessment; permission for public/commercial reuse has not been independently verified.
