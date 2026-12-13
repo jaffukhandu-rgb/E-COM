@@ -1,3 +1,4 @@
+import { ShoppingButtons } from "@/features/shopping/shopping";
 import Image from "next/image";
 
 export function SiteHeader() {
@@ -9,8 +10,9 @@ export function SiteHeader() {
       <div className="nav-center">
         <a href="#main-content">Home</a>
         <a href="#discover">Discover</a>
+        <a href="#shop">Collection</a>
       </div>
-      <a className="nav-shop" href="#shop">Collection <span aria-hidden="true">↗</span></a>
+      <ShoppingButtons />
     </nav>
   </header>;
 }

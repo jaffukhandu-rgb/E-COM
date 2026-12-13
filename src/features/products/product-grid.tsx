@@ -1,3 +1,4 @@
+import { AddButton, SaveButton } from "@/features/shopping/shopping";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Product } from "@/domain/product";
@@ -10,12 +11,14 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
         <span className="collection-number" aria-hidden="true">
           {String(index + 1).padStart(2, "0")}
         </span>
+        <SaveButton id={product.id} />
         <Image src={product.image} alt="" width={255} height={990} unoptimized />
       </div>
       <div className="collection-info">
         <h3>{product.name}</h3>
-        <p>Cooking spray</p>
+        <p>Demo price <strong>₹{product.demoPriceInr}</strong></p>
       </div>
+      <AddButton id={product.id} />
     </article>
   );
 }
