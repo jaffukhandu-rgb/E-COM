@@ -23,6 +23,7 @@ export function ProductStory({products}:{products:readonly Product[]}) {
       root.dataset.enhanced="true";
       gsap.set(panels,{opacity:0});
       gsap.set(panels[0],{opacity:1});
+      gsap.set(panels.slice(1).map(panel => panel.querySelector(".story-copy")), {opacity:0});
       gsap.set(bars,{opacity:.25});
       gsap.set(bars[0],{opacity:1});
       const tl=gsap.timeline({defaults:{ease:"power1.inOut"}});
@@ -33,23 +34,22 @@ export function ProductStory({products}:{products:readonly Product[]}) {
         tl.to(previous,{opacity:0,duration:.56},t)
           .to(next,{opacity:1,duration:.56},t)
           .fromTo(next.querySelector(".story-bottle"),{y:42,rotation:9,scale:.93},{y:0,rotation:-7,scale:1,duration:.56,immediateRender:false},t)
-          .fromTo(next.querySelector(".story-copy"),{y:24},{y:0,duration:.56,immediateRender:false},t)
+          .to(previous.querySelector(".story-copy"),{opacity:0,duration:.26},t)
+          .fromTo(next.querySelector(".story-copy"),{opacity:0,y:12},{opacity:1,y:0,duration:.28,immediateRender:false},t+.28)
           .fromTo(next.querySelector(".ingredient-art"),{scale:.88,rotation:-6},{scale:1,rotation:0,duration:.56,immediateRender:false},t)
           .to(bars[i-1],{opacity:.25,duration:.56},t)
           .to(bars[i],{opacity:1,duration:.56},t);
       }
       // Hold the first and final compositions briefly before leaving the section.
       tl.to({},{duration:.35});
-      const trigger=ScrollTrigger.create({trigger:root,start:"top top",end:"bottom bottom",animation:tl,scrub:.4,invalidateOnRefresh:true});
-      let frame=0;
-      const refresh=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>ScrollTrigger.refresh());};
-      const observer=new ResizeObserver(refresh);
-      const hero=document.querySelector(".cinematic-hero");
-      if(hero) observer.observe(hero);
-      refresh();
+      const trigger = ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        animation: tl,
+        scrub: 0.2,
+      });
       return ()=>{
-        observer.disconnect();
-        cancelAnimationFrame(frame);
         trigger.kill();
         tl.kill();
         delete root.dataset.enhanced;
