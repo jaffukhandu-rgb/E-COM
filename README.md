@@ -49,6 +49,12 @@ Server-rendered page content is composed with small client-side animation and sh
 
 The hero has 124 desktop WebP frames (1260 × 720) and 62 mobile frames (672 × 576). The frame loader uses directional prefetching, an urgent request slot, a maximum of four simultaneous requests, and bounded caches (18 desktop, 14 mobile). It prioritizes scroll position over displaying every intermediate frame on slow networks. An adjacent static poster remains available when animation cannot start. The product story uses reversible GSAP transitions and falls back to readable stacked content for reduced motion and short viewports. No additional dependencies are required for the static brand sections.
 
+## Metadata, SEO and sharing
+
+The Next.js Metadata API sets the page title, description, canonical production URL, favicon, robots directive, Open Graph metadata and Twitter card. A built-in Open Graph image route generates a 1200 × 630 PNG for sharing. Collection and storytelling product images have descriptive alt text; decorative hero visuals and redundant drawer thumbnails retain empty alt attributes intentionally.
+
+The assessment uses `noindex, nofollow` to request exclusion from search results. The robots.txt file permits crawling so compliant crawlers can discover the noindex directive. A sitemap is deliberately omitted. This is not access control: the live URL and assets remain publicly accessible.
+
 ## Verification
 
 ```sh

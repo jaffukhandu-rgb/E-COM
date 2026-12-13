@@ -12,7 +12,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
           {String(index + 1).padStart(2, "0")}
         </span>
         <SaveButton id={product.id} />
-        <Image src={product.image} alt="" width={255} height={990} unoptimized />
+        <Image src={product.image} alt={`Spraylite ${product.name} cooking spray can`} width={255} height={990} unoptimized />
       </div>
       <div className="collection-info">
         <h3>{product.name}</h3>
