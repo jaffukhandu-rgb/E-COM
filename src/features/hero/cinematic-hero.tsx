@@ -60,12 +60,14 @@ export function CinematicHero() {
         <canvas ref={canvasRef} className="hero-canvas" />
       </div>
       <div className="hero-copy">
-        <p className="eyebrow text-[#f2c438]">THE FIRST SPRAY</p>
+        <p className="eyebrow">Spraylite cooking sprays</p>
         <h1 id="hero-title">Every great meal starts with <em>a spray.</em></h1>
-        <p className="hero-description">Less oil. More control. Better taste.</p>
+        <p className="hero-description">Four varieties for the way you cook.</p>
         <a className="hero-cta" href="#shop">Shop the range <span aria-hidden="true">↗</span></a>
       </div>
-      <p className="hero-scroll-hint" aria-hidden="true">Scroll to explore <span>↓</span></p>
+      <p className="hero-scroll-hint" aria-hidden="true">
+        <span>↓</span> Scroll to explore
+      </p>
     </div>
   </section>;
 }

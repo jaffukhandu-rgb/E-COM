@@ -13,6 +13,9 @@ export default function Home() {
       <ProductStory products={catalog}/>
       <ProductGrid products={catalog}/>
     </main>
-    <footer className="border-t border-black/10 px-6 py-8 text-center text-sm text-neutral-600">Spraylite • Independent frontend assessment prototype</footer>
+    <footer className="site-footer">
+      <span>Spraylite · Independent frontend assessment</span>
+      <a href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
   </>;
 }

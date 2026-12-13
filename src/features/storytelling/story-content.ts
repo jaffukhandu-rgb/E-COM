@@ -1,18 +1,35 @@
 import type { ProductId } from "@/domain/product";
 
 interface StoryContent {
-  headline: string;
   description: string;
-  ingredient: string;
   background: string;
   glow: string;
   light: string;
-  motif: "olive" | "butter" | "petal" | "grain";
 }
 
-export const stories: Record<ProductId,StoryContent> = {
-  "olive-oil": {headline:"A little Mediterranean magic.",description:"Meet the olive oil cooking spray. A simple finishing touch for the meals you love.",ingredient:"OLIVE OIL",background:"#192719",glow:"#637944",light:"#e5edc9",motif:"olive"},
-  "butter-flavour": {headline:"Bring flavour to life.",description:"Discover butter flavour cooking spray, inspired by the comforting taste of your favourites.",ingredient:"BUTTER FLAVOUR",background:"#54231e",glow:"#a85734",light:"#ffe1ac",motif:"butter"},
-  "natural": {headline:"Make everyday cooking yours.",description:"Explore our Natural cooking spray for your everyday kitchen routine.",ingredient:"NATURAL",background:"#163047",glow:"#427fa1",light:"#d4eaff",motif:"petal"},
-  "rice-bran": {headline:"A fresh take on the familiar.",description:"Discover Rice Bran Oil cooking spray, another way to bring variety to your kitchen.",ingredient:"RICE BRAN OIL",background:"#3a291d",glow:"#927044",light:"#f5e4bb",motif:"grain"}
+export const stories: Record<ProductId, StoryContent> = {
+  "olive-oil": {
+    description: "A Mediterranean touch for blistered tomatoes, golden potatoes and warm, crusty bread.",
+    background: "#141d10",
+    glow: "#7c7939",
+    light: "#f4d88d",
+  },
+  "butter-flavour": {
+    description: "A hint of butter flavour for Sunday pancakes, warm toast and freshly popped corn.",
+    background: "#35190f",
+    glow: "#b06128",
+    light: "#ffda98",
+  },
+  natural: {
+    description: "Keep the focus on the ingredients, from delicate crêpes to a simple vegetable sauté.",
+    background: "#132936",
+    glow: "#537989",
+    light: "#c9e9f5",
+  },
+  "rice-bran": {
+    description: "Pair with crisp stir-fried greens, garlic noodles or a pan of savoury fried rice.",
+    background: "#291d16",
+    glow: "#95643c",
+    light: "#f2cea0",
+  },
 };
