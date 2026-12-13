@@ -18,13 +18,14 @@ export function CinematicHero() {
     mm.add({mobile:"(max-width: 767px)", desktop:"(min-width: 768px)", reduce:"(prefers-reduced-motion: reduce)"}, context => {
       const { mobile, reduce } = context.conditions!;
       const sequence = mobile ? MOBILE_SEQUENCE : DESKTOP_SEQUENCE;
+      const radius = mobile ? 8 : 12;
       let disposed = false;
       let trigger: ScrollTrigger | undefined;
       let desired = 0;
       let drawn = -1;
-      let next = 1;
       const loaded = new Map<number,HTMLImageElement>();
-      const pending = new Set<HTMLImageElement>();
+      const pending = new Map<number,HTMLImageElement>();
+      const failed = new Set<number>();
       canvas.width = sequence.width;
       canvas.height = sequence.height;
       function draw() {
@@ -42,22 +43,47 @@ export function CinematicHero() {
         ctx!.drawImage(image,0,0,sequence.width,sequence.height);
         drawn = best;
       }
+      function trim() {
+        for (const index of loaded.keys()) {
+          if (Math.abs(index-desired)>radius && index!==drawn) loaded.delete(index);
+        }
+      }
       function load(index: number,onDone: (ok: boolean)=>void) {
         const image = new Image();
-        pending.add(image);
+        image.decoding="async";
+        pending.set(index,image);
         image.onload = () => {
-          pending.delete(image);
+          pending.delete(index);
           if (disposed) return;
           loaded.set(index,image);
           draw();
+          trim();
           onDone(true);
         };
-        image.onerror = () => { pending.delete(image); if (!disposed) onDone(false); };
+        image.onerror = () => {
+          pending.delete(index);
+          if (!disposed) { failed.add(index); onDone(false); }
+        };
         image.src = frameUrl(sequence,index);
       }
       function pump() {
-        if (disposed || next >= sequence.count) return;
-        load(next++,pump);
+        if (disposed || reduce) return;
+        const candidates: number[]=[];
+        for (let delta=0;delta<=radius;delta++) {
+          candidates.push(desired+delta);
+          if(delta) candidates.push(desired-delta);
+        }
+        for (const index of candidates) {
+          if(pending.size>=4) break;
+          if(index<0 || index>=sequence.count || pending.has(index) || loaded.has(index) || failed.has(index)) continue;
+          load(index,pump);
+        }
+      }
+      function seek(progress: number) {
+        desired=frameIndex(progress,sequence.count);
+        draw();
+        trim();
+        pump();
       }
       load(0,ok => {
         if (!ok || disposed) return;
@@ -66,17 +92,15 @@ export function CinematicHero() {
         section.dataset.scrollActive = "true";
         trigger = ScrollTrigger.create({
           trigger:section,start:"top top",end:"bottom bottom",
-          onUpdate:self => { desired=frameIndex(self.progress,sequence.count); draw(); }
+          onUpdate:self => seek(self.progress)
         });
-        desired=frameIndex(trigger.progress,sequence.count);
-        draw();
-        for (let i=0;i<4;i++) pump();
+        seek(trigger.progress);
       });
       return () => {
         disposed=true;
         trigger?.kill();
-        for (const image of pending) { image.onload=null; image.onerror=null; image.src=""; }
-        pending.clear(); loaded.clear();
+        for (const image of pending.values()) { image.onload=null; image.onerror=null; image.src=""; }
+        pending.clear(); loaded.clear(); failed.clear();
         delete section.dataset.frameReady;
         delete section.dataset.scrollActive;
         ctx.clearRect(0,0,canvas.width,canvas.height);
