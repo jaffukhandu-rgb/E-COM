@@ -1,0 +1,16 @@
+{
+  "desktop": {
+    "frameCount": 124,
+    "width": 1260,
+    "height": 720,
+    "bytes": 4864106,
+    "path": "/images/hero/desktop/frame-%03d.webp"
+  },
+  "mobile": {
+    "frameCount": 62,
+    "width": 672,
+    "height": 576,
+    "bytes": 1677114,
+    "path": "/images/hero/mobile/frame-%03d.webp"
+  }
+}
