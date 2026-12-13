@@ -93,3 +93,39 @@ html:has(.shopping-drawer[open]) { overflow: hidden; }
   .drawer-shell footer p,.drawer-shell footer div:not(:empty) { margin-bottom: 4px; }
   .drawer-item { padding-block: 12px; }
 }
+
+/* Compact, high-contrast glass-inspired controls; no additional backdrop filters. */
+.product-purchase { margin-top: 14px; }
+.product-availability { display: flex; justify-content: space-between; align-items: center; gap: 4px 10px; flex-wrap: wrap; font-size: .82rem; line-height: 1.5; margin-bottom: 9px; }
+.product-availability > span:first-child { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+.stock-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.stock-in { color: #35643b; }
+.stock-low { color: #875419; }
+.stock-full { color: #913f32; }
+.product-cart-count { color: #4c5945; font-variant-numeric: tabular-nums; }
+.purchase-split { display: grid; grid-template-columns: minmax(118px,1fr) minmax(64px,.85fr); gap: 8px; }
+.purchase-quantity {
+  display: grid; grid-template-columns: 44px minmax(20px,1fr) 44px; align-items: center;
+  min-height: 48px; border: 1px solid #c6d0c0; border-radius: 14px;
+  background: linear-gradient(145deg,#ffffffdf,#e4e8de); box-shadow: inset 0 1px #fff;
+}
+.purchase-quantity button { min-width: 44px; min-height: 46px; border-radius: 12px; font-size: 1.3rem; line-height: 1; color: var(--ink); }
+.purchase-quantity button:enabled:hover { background: #ffffffb0; }
+.purchase-quantity output { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.purchase-add {
+  min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px;
+  border-radius: 14px; border: 1px solid #617658; background: linear-gradient(160deg,#3e583c,#1d3321);
+  box-shadow: inset 0 1px #ffffff33,0 3px 7px #18211715; color: #fff; font-weight: 650; font-size: .9rem;
+}
+.purchase-add svg { flex: none; width: 19px; height: 19px; }
+.purchase-add:enabled:hover { background: #395638; }
+.purchase-add:focus-visible,.purchase-quantity button:focus-visible { outline-color: #4d663c; outline-offset: 2px; }
+@media (max-width: 599px) {
+  .product-purchase { margin-top: 11px; }
+  .product-availability { font-size: .76rem; gap: 3px 7px; }
+  .purchase-split { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .purchase-add { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .purchase-add,.purchase-quantity button { transition: background-color .15s,box-shadow .15s; }
+}

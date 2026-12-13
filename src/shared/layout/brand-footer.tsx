@@ -31,7 +31,7 @@ export function BrandFooter({ products }: { products: readonly Product[] }) {
         </nav>
       </div>
       <div className="brand-footer-bottom">
-        <p>Independent frontend assessment. Product prices are illustrative. This is not an official Spraylite store; no orders or payments are processed.</p>
+        <p>Independent frontend assessment. Product prices and stock quantities are illustrative. This is not an official Spraylite store; no orders or payments are processed.</p>
         <a href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </footer>

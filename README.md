@@ -18,7 +18,7 @@ Open http://localhost:3000. All required visual assets are included in `public/i
 - Scroll-controlled cinematic Canvas hero with forward and reverse playback.
 - Four scroll-driven product stories with static fallbacks and reduced-motion support.
 - Responsive product collection, cart and wishlist.
-- Add, remove, adjust quantities, move favourites to cart and calculate a demo subtotal.
+- Select quantities on product cards, see per-product cart counts and remaining illustrative stock, add, remove, adjust quantities, move favourites to cart and calculate a demo subtotal.
 - Browser-local persistence with defensive validation and in-memory fallback.
 - Accessible native shopping dialogs, keyboard controls and status feedback.
 - Brand highlights, product lineup, native FAQ disclosures and footer navigation.
@@ -75,4 +75,4 @@ Import this GitHub repository into Vercel, choose the Next.js framework preset, 
 
 ## Scope and assets
 
-All four prices are explicitly labelled demo values. Cart and wishlist are local to a browser; there is no checkout, payment processing, authentication or backend. Product nutrition, health claims and official retail prices are not verified. Original product photography, logo and generated cinematic footage are used for this assessment; permission for public/commercial reuse has not been independently verified.
+All four prices are explicitly labelled demo values. Stock is simulated catalogue data; the available-to-add quantity reflects the current browser's cart, not real-time inventory. Existing saved quantities above the illustrative cap are clamped on restoration. Cart and wishlist are local to a browser; there is no checkout, payment processing, authentication or backend. Product nutrition, health claims and official retail prices are not verified. Original product photography, logo and generated cinematic footage are used for this assessment; permission for public/commercial reuse has not been independently verified.

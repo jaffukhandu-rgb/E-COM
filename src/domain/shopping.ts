@@ -1,6 +1,5 @@
 import type { Product, ProductId } from "./product";
 
-export const MAX_QUANTITY = 99;
 export type ShoppingState = {
   cart: Partial<Record<ProductId, number>>;
   wishlist: ProductId[];
@@ -8,11 +7,21 @@ export type ShoppingState = {
 export const emptyShop: ShoppingState = { cart: {}, wishlist: [] };
 export type ShoppingAction =
   | { type: "restore"; state: ShoppingState }
-  | { type: "add" | "decrease" | "remove" | "toggle" | "move"; id: ProductId };
+  | { type: "add"; id: ProductId; units?: number }
+  | { type: "decrease" | "remove" | "toggle" | "move"; id: ProductId };
 
-export function shoppingReducer(state: ShoppingState, action: ShoppingAction): ShoppingState {
+// Stock is illustrative catalogue data, not a live inventory reservation.
+export function availableToAdd(state: ShoppingState, product: Product) {
+  return Math.max(0, product.stock - (state.cart[product.id] ?? 0));
+}
+
+export function shoppingReducer(
+  state: ShoppingState, action: ShoppingAction, catalog: readonly Product[],
+): ShoppingState {
   if (action.type === "restore") return action.state;
   const { id, type } = action;
+  const product = catalog.find(item => item.id === id);
+  if (!product) return state;
   const saved = state.wishlist.includes(id);
   const without = state.wishlist.filter(item => item !== id);
   if (type === "toggle") {
@@ -27,8 +36,13 @@ export function shoppingReducer(state: ShoppingState, action: ShoppingAction): S
     if (quantity <= 1) return state;
     cart[id] = quantity - 1;
   } else {
-    if (quantity >= MAX_QUANTITY || (type === "move" && !saved)) return state;
-    cart[id] = quantity + 1;
+    if (type === "move" && !saved) return state;
+    const requested = type === "add" ? action.units ?? 1 : 1;
+    if (!Number.isInteger(requested) || requested < 1) return state;
+    // Enforce the stock cap here as well as in every shopping control.
+    const units = Math.min(requested, availableToAdd(state, product));
+    if (units === 0) return state;
+    cart[id] = quantity + units;
   }
   return { cart, wishlist: type === "move" ? without : state.wishlist };
 }

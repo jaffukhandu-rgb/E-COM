@@ -79,7 +79,7 @@ const questions = [
   { question: "Which Spraylite varieties are featured?", answer: "This collection showcases Olive Oil, Butter Flavour, Natural and Rice Bran Oil cooking sprays." },
   { question: "How should I use a cooking spray?", answer: "Always follow the directions, storage information and safety warnings on the original product label. The serving suggestions on this page are for inspiration." },
   { question: "Where can I find ingredients and nutritional information?", answer: "Refer to the original packaging for the complete ingredient list, allergen information and nutrition facts. This demonstration does not provide verified nutrition or health claims." },
-  { question: "Are the displayed prices official?", answer: "No. Prices on this website are illustrative assessment values and are not official retail prices." },
+  { question: "Are the displayed prices official?", answer: "No. Prices and stock quantities on this website are illustrative assessment values, not official retail prices or live inventory." },
   { question: "Can I place an order through this website?", answer: "This is an independent frontend assessment, not a live store. You can explore products, add them to your cart and save favourites, but checkout and payments are not available." },
   { question: "Will my cart and wishlist be saved?", answer: "Yes, when browser storage is available. Your selections are stored locally on this browser and device. Clearing site data or using a different browser may remove or change your saved selections." },
 ] as const;

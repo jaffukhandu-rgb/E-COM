@@ -7,7 +7,7 @@ import {
 } from "react";
 import type { ProductId } from "@/domain/product";
 import {
-  emptyShop, MAX_QUANTITY, selectBasket, selectSaved, shoppingReducer,
+  emptyShop, availableToAdd, selectBasket, selectSaved, shoppingReducer,
   type ShoppingState, type ShoppingAction,
 } from "@/domain/shopping";
 import { catalog } from "@/infrastructure/catalog/products";
@@ -18,7 +18,7 @@ const Shop = createContext<{
   state: ShoppingState;
   dispatch: Dispatch<ShoppingAction>;
   open: (kind: Drawer) => void;
-  add: (id: ProductId, move?: boolean) => void;
+  add: (id: ProductId, units?: number, move?: boolean) => void;
 } | null>(null);
 
 function useShop() {
@@ -32,7 +32,7 @@ function nameOf(id: ProductId) {
 }
 
 function reduce(state: ShoppingState | null, action: ShoppingAction) {
-  return shoppingReducer(state ?? emptyShop, action);
+  return shoppingReducer(state ?? emptyShop, action, catalog);
 }
 
 export function ShoppingProvider({ children }: { children: ReactNode }) {
@@ -58,11 +58,15 @@ export function ShoppingProvider({ children }: { children: ReactNode }) {
     setDrawer(kind);
   }
 
-  function add(id: ProductId, move = false) {
+  function add(id: ProductId, units = 1, move = false) {
+    const product = catalog.find(item => item.id === id);
+    if (!product || !Number.isInteger(units) || units < 1) return;
+    if (move && !state.wishlist.includes(id)) return;
     const quantity = state.cart[id] ?? 0;
-    if (quantity >= MAX_QUANTITY) return;
-    dispatch({ type: move ? "move" : "add", id });
-    setNotice(nameOf(id) + " added to cart · " + (quantity + 1) + " in cart");
+    const accepted = Math.min(move ? 1 : units, availableToAdd(state, product));
+    if (!accepted) return;
+    dispatch(move ? { type: "move", id } : { type: "add", id, units: accepted });
+    setNotice(nameOf(id) + " added to cart · " + (quantity + accepted) + " in cart");
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setNotice(""), 2400);
   }
@@ -114,12 +118,38 @@ export function SaveButton({ id }: { id: ProductId }) {
 
 export function AddButton({ id }: { id: ProductId }) {
   const { state, add } = useShop();
-  const full = state.cart[id] === MAX_QUANTITY;
+  const product = catalog.find(item => item.id === id)!;
+  const [requested, setRequested] = useState(1);
+  const quantity = state.cart[id] ?? 0;
+  const remaining = availableToAdd(state, product);
+  // Clamp the selection if another control changes the cart.
+  const selected = Math.min(requested, remaining);
   return (
-    <button type="button" className="add-button" disabled={full} onClick={() => add(id)}>
-      {full ? "Limit reached" : "Add to cart"}<span className="sr-only"> · {nameOf(id)}</span>
-      {!full && <span aria-hidden="true">+</span>}
-    </button>
+    <div className="product-purchase">
+      <div className="product-availability" aria-live="polite">
+        <span className={remaining === 0 ? "stock-full" : quantity > 0 ? "stock-low" : "stock-in"}>
+          <span className="stock-dot" aria-hidden="true" />
+          {remaining === 0 ? "Limit reached" : quantity > 0 ? `${remaining} left` : "In stock"}
+        </span>
+        <span className="product-cart-count">{quantity} in cart</span>
+      </div>
+      <div className="purchase-split">
+        <div className="purchase-quantity" role="group" aria-label={`Select ${product.name} quantity`}>
+          <button type="button" disabled={selected <= 1}
+            aria-label={`Select fewer ${product.name} units`}
+            onClick={() => setRequested(Math.max(1, selected - 1))}>−</button>
+          <output aria-label={`Selected ${product.name} quantity`}>{selected}</output>
+          <button type="button" disabled={selected >= remaining}
+            aria-label={`Select more ${product.name} units`}
+            onClick={() => setRequested(selected + 1)}>+</button>
+        </div>
+        <button type="button" className="purchase-add" disabled={!remaining}
+          aria-label={remaining ? `Add ${selected} ${product.name} to cart` : `${product.name} cart limit reached`}
+          onClick={() => { add(id, selected); setRequested(1); }}>
+          <Icon type="cart" /><span>{remaining ? "Add" : "Full"}</span>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -141,7 +171,7 @@ function ShoppingDrawer({ kind, notice, dismiss }: {
   }, []);
 
   function remove(id: ProductId, move = false) {
-    if (move) add(id, true);
+    if (move) add(id, 1, true);
     else dispatch({ type: cart ? "remove" : "toggle", id });
     closeButton.current?.focus({ preventScroll: true });
   }
@@ -175,11 +205,11 @@ function ShoppingDrawer({ kind, notice, dismiss }: {
                     <button type="button" disabled={quantity <= 1} aria-label={`Decrease ${name} quantity`}
                       onClick={() => dispatch({ type: "decrease", id })}>−</button>
                     <output aria-label={`${name} quantity`}>{quantity}</output>
-                    <button type="button" disabled={quantity >= MAX_QUANTITY} aria-label={`Increase ${name} quantity`}
+                    <button type="button" disabled={quantity >= product.stock} aria-label={`Increase ${name} quantity`}
                       onClick={() => dispatch({ type: "add", id })}>+</button>
-                  </div> : <button className="move-button" type="button" disabled={quantity >= MAX_QUANTITY}
+                  </div> : <button className="move-button" type="button" disabled={quantity >= product.stock}
                     onClick={() => remove(id, true)}>
-                    {quantity >= MAX_QUANTITY ? "Cart limit reached" : "Move to cart"}
+                    {quantity >= product.stock ? "Cart limit reached" : "Move to cart"}
                     <span className="sr-only"> · {name}</span>
                   </button>}
                   <button className="remove-button" type="button" onClick={() => remove(id)}>
