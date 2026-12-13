@@ -18,7 +18,7 @@ Open http://localhost:3000. All required visual assets are included in `public/i
 - Scroll-controlled cinematic Canvas hero with forward and reverse playback.
 - Four scroll-driven product stories with static fallbacks and reduced-motion support.
 - Responsive product collection, cart and wishlist.
-- Select quantities on product cards, see per-product cart counts and remaining illustrative stock, add, remove, adjust quantities, move favourites to cart and calculate a demo subtotal.
+- Add products with a single click, then adjust their actual cart quantities directly on the product cards. Remaining illustrative stock and per-product cart counts update together; removing the last unit restores the Add to cart button. Move favourites to cart and calculate a demo subtotal.
 - Browser-local persistence with defensive validation and in-memory fallback.
 - Accessible native shopping dialogs, keyboard controls and status feedback.
 - Brand highlights, product lineup, native FAQ disclosures and footer navigation.

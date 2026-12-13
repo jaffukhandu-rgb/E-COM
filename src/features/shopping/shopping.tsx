@@ -117,36 +117,31 @@ export function SaveButton({ id }: { id: ProductId }) {
 }
 
 export function AddButton({ id }: { id: ProductId }) {
-  const { state, add } = useShop();
+  const { state, dispatch, add } = useShop();
   const product = catalog.find(item => item.id === id)!;
-  const [requested, setRequested] = useState(1);
   const quantity = state.cart[id] ?? 0;
   const remaining = availableToAdd(state, product);
-  // Clamp the selection if another control changes the cart.
-  const selected = Math.min(requested, remaining);
+  // The displayed quantity is the actual cart quantity, not a separate draft.
+  // Keeping the increase button mounted also preserves focus after the first add.
   return (
     <div className="product-purchase">
-      <div className="product-availability" aria-live="polite">
+      <div className="product-availability" aria-live="polite" aria-atomic="true">
         <span className={remaining === 0 ? "stock-full" : quantity > 0 ? "stock-low" : "stock-in"}>
           <span className="stock-dot" aria-hidden="true" />
-          {remaining === 0 ? "Limit reached" : quantity > 0 ? `${remaining} left` : "In stock"}
+          {quantity > 0 || remaining === 0 ? `${remaining} left` : "In stock"}
         </span>
-        <span className="product-cart-count">{quantity} in cart</span>
+        {quantity > 0 && <span className="product-cart-count">{quantity} in cart</span>}
       </div>
-      <div className="purchase-split">
-        <div className="purchase-quantity" role="group" aria-label={`Select ${product.name} quantity`}>
-          <button type="button" disabled={selected <= 1}
-            aria-label={`Select fewer ${product.name} units`}
-            onClick={() => setRequested(Math.max(1, selected - 1))}>−</button>
-          <output aria-label={`Selected ${product.name} quantity`}>{selected}</output>
-          <button type="button" disabled={selected >= remaining}
-            aria-label={`Select more ${product.name} units`}
-            onClick={() => setRequested(selected + 1)}>+</button>
-        </div>
-        <button type="button" className="purchase-add" disabled={!remaining}
-          aria-label={remaining ? `Add ${selected} ${product.name} to cart` : `${product.name} cart limit reached`}
-          onClick={() => { add(id, selected); setRequested(1); }}>
-          <Icon type="cart" /><span>{remaining ? "Add" : "Full"}</span>
+      <div className={quantity > 0 ? "purchase-control purchase-control-active" : "purchase-control"}
+        role="group" aria-label={`${product.name} cart quantity`}>
+        {quantity > 0 && <button type="button" className="purchase-minus"
+          aria-label={`Decrease ${product.name} quantity`}
+          onClick={() => dispatch({ type: "decrease", id })}>−</button>}
+        {quantity > 0 && <output aria-label={`${product.name} quantity in cart`}>{quantity}</output>}
+        <button type="button" className="purchase-add" disabled={remaining === 0}
+          aria-label={quantity > 0 ? `Increase ${product.name} quantity` : `Add ${product.name} to cart`}
+          onClick={() => add(id)}>
+          {quantity > 0 ? <span aria-hidden="true" className="purchase-plus">+</span> : <><Icon type="cart" /><span>Add to cart</span></>}
         </button>
       </div>
     </div>
@@ -202,14 +197,14 @@ function ShoppingDrawer({ kind, notice, dismiss }: {
                   <h3>{name}</h3>
                   <p>Demo price · ₹{demoPriceInr}{cart && " each"}</p>
                   {cart ? <div className="quantity">
-                    <button type="button" disabled={quantity <= 1} aria-label={`Decrease ${name} quantity`}
-                      onClick={() => dispatch({ type: "decrease", id })}>−</button>
+                    <button type="button" aria-label={`Decrease ${name} quantity`}
+                      onClick={() => { if (quantity === 1) closeButton.current?.focus({ preventScroll: true }); dispatch({ type: "decrease", id }); }}>−</button>
                     <output aria-label={`${name} quantity`}>{quantity}</output>
                     <button type="button" disabled={quantity >= product.stock} aria-label={`Increase ${name} quantity`}
                       onClick={() => dispatch({ type: "add", id })}>+</button>
                   </div> : <button className="move-button" type="button" disabled={quantity >= product.stock}
                     onClick={() => remove(id, true)}>
-                    {quantity >= product.stock ? "Cart limit reached" : "Move to cart"}
+                    {quantity >= product.stock ? "0 left" : "Move to cart"}
                     <span className="sr-only"> · {name}</span>
                   </button>}
                   <button className="remove-button" type="button" onClick={() => remove(id)}>

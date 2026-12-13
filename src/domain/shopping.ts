@@ -33,8 +33,10 @@ export function shoppingReducer(
   if (type === "remove") {
     delete cart[id];
   } else if (type === "decrease") {
-    if (quantity <= 1) return state;
-    cart[id] = quantity - 1;
+    if (quantity <= 0) return state;
+    // Decrementing the final unit removes the item and restores the Add button.
+    if (quantity === 1) delete cart[id];
+    else cart[id] = quantity - 1;
   } else {
     if (type === "move" && !saved) return state;
     const requested = type === "add" ? action.units ?? 1 : 1;
